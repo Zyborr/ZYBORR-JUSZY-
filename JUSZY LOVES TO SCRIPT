@@ -1,0 +1,297 @@
+-- ✅ Juszy Script UI (Always Visible Version)
+-- Made by ChatGPT + Zyborr
+
+-- 🧱 Create ScreenGui for Main UI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SimpleUILibrary"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = game:GetService("CoreGui")
+
+-- 🖼️ Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+-- 🔖 Title Bar
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Title.Text = "Juszy Script"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+Title.Parent = MainFrame
+
+-- 🧾 Scroll Frame
+local ScrollFrame = Instance.new("ScrollingFrame")
+ScrollFrame.Size = UDim2.new(1, 0, 1, -30)
+ScrollFrame.Position = UDim2.new(0, 0, 0, 30)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.Parent = MainFrame
+
+-- 📜 Layout
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 5)
+Layout.FillDirection = Enum.FillDirection.Vertical
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+Layout.VerticalAlignment = Enum.VerticalAlignment.Top
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = ScrollFrame
+
+Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 10)
+end)
+
+-- 🧩 Button Creator
+local function CreateButton(text, callback)
+	local Button = Instance.new("TextButton")
+	Button.Size = UDim2.new(0.9, 0, 0, 35)
+	Button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+	Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Button.Font = Enum.Font.Gotham
+	Button.TextSize = 14
+	Button.Text = text
+	Button.AutoButtonColor = true
+	Button.Parent = ScrollFrame
+	Button.MouseButton1Click:Connect(function()
+		pcall(callback)
+	end)
+end
+
+-- 📢 Notification Function (Fades after 1 second)
+local function Notify(text)
+	local NotifyFrame = Instance.new("Frame")
+	NotifyFrame.Size = UDim2.new(0, 200, 0, 30)
+	NotifyFrame.Position = UDim2.new(1, -220, 1, -80)
+	NotifyFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	NotifyFrame.BackgroundTransparency = 0.1
+	NotifyFrame.BorderSizePixel = 0
+	NotifyFrame.ZIndex = 20
+	NotifyFrame.Parent = ScreenGui
+
+	local UICorner = Instance.new("UICorner")
+	UICorner.CornerRadius = UDim.new(0, 6)
+	UICorner.Parent = NotifyFrame
+
+	local Label = Instance.new("TextLabel")
+	Label.Size = UDim2.new(1, 0, 1, 0)
+	Label.BackgroundTransparency = 1
+	Label.Text = text
+	Label.Font = Enum.Font.Gotham
+	Label.TextSize = 13
+	Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Label.ZIndex = 21
+	Label.Parent = NotifyFrame
+
+	-- 🕐 Fade after 1 second
+	task.spawn(function()
+		task.wait(1)
+		for i = 0, 1, 0.1 do
+			NotifyFrame.BackgroundTransparency = 0.1 + i
+			Label.TextTransparency = i
+			task.wait(0.05)
+		end
+		NotifyFrame:Destroy()
+	end)
+end
+
+-- ⚙️ Toggle GUI
+local ToggleGui = Instance.new("ScreenGui")
+ToggleGui.Name = "ToggleableUI"
+ToggleGui.ResetOnSpawn = false
+ToggleGui.IgnoreGuiInset = true
+ToggleGui.Parent = game:GetService("CoreGui")
+
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 100, 0, 30)
+ToggleButton.Position = UDim2.new(0.5, -50, 0, 20)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.Font = Enum.Font.Gotham
+ToggleButton.TextSize = 14
+ToggleButton.Text = "Open"
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+ToggleButton.Parent = ToggleGui
+
+local uiOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+	uiOpen = not uiOpen
+	MainFrame.Visible = uiOpen
+	ToggleButton.Text = uiOpen and "Close" or "Open"
+end)
+
+-- 🧩 BUTTONS START
+CreateButton("Destroy UI", function()
+	uiOpen = false
+	pcall(function()
+		ToggleGui:Destroy()
+		ScreenGui:Destroy()
+	end)
+end)
+
+CreateButton("Wyborn", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/ckw69/Wyborn/main/wyborn", true))()
+end)
+
+CreateButton("Infinite Yield", function()
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+end)
+
+CreateButton("Rejoin", function()
+	local TeleportService = game:GetService("TeleportService")
+	local player = game.Players.LocalPlayer
+	TeleportService:Teleport(game.PlaceId, player)
+	Notify("🔁 Rejoining game...")
+end)
+
+CreateButton("FireTouchInterests", function()
+	local player = game.Players.LocalPlayer
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	for _, v in ipairs(workspace:GetDescendants()) do
+		if v:IsA("TouchTransmitter") and v.Parent:IsA("BasePart") then
+			pcall(function()
+				firetouchinterest(hrp, v.Parent, 0)
+				task.wait()
+				firetouchinterest(hrp, v.Parent, 1)
+			end)
+		end
+	end
+end)
+
+CreateButton("FireProximityPrompts", function()
+	for _, v in ipairs(workspace:GetDescendants()) do
+		if v:IsA("ProximityPrompt") then
+			pcall(function()
+				fireproximityprompt(v)
+			end)
+		end
+	end
+end)
+
+CreateButton("RemoveProximityPromptCD", function()
+	for _, v in ipairs(workspace:GetDescendants()) do
+		if v:IsA("ProximityPrompt") then
+			v.HoldDuration = 0
+		end
+	end
+end)
+
+CreateButton("Remove Player", function()
+	for _, v in ipairs(game.Players:GetPlayers()) do
+		if v ~= game.Players.LocalPlayer and v.Character then
+			for _, part in ipairs(v.Character:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Transparency = 1
+					part.CanCollide = false
+				elseif part:IsA("Decal") or part:IsA("Texture") then
+					part.Transparency = 1
+				end
+			end
+		end
+	end
+end)
+
+CreateButton("Turtle Spy", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/Turtle-Brand/Turtle-Spy/main/source.lua", true))()
+end)
+
+CreateButton("Dexplorer", function()
+	loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Keyless-mobile-dex-17888"))()
+end)
+
+-- 📍 CFrame Teleporter (With Notification)
+CreateButton("CFrame Teleporter", function()
+	local player = game.Players.LocalPlayer
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local cf = root.CFrame
+
+	local teleportCode = string.format([[
+-- 📍 Teleport to Saved CFrame
+local player = game:GetService("Players").LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+char:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(%.2f, %.2f, %.2f) * CFrame.Angles(%.2f, %.2f, %.2f)
+]], cf.Position.X, cf.Position.Y, cf.Position.Z, cf:ToOrientation())
+
+	setclipboard(teleportCode)
+	Notify("✅ Copied Teleport Script!")
+end)
+
+-- 🌈 CFrame Tween (With Notification)
+CreateButton("CFrame Tween", function()
+	local player = game.Players.LocalPlayer
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local cf = root.CFrame
+
+	local tweenCode = string.format([[
+-- 🌈 Tween to Saved CFrame
+local player = game:GetService("Players").LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local TweenService = game:GetService("TweenService")
+local goal = {CFrame = CFrame.new(%.2f, %.2f, %.2f) * CFrame.Angles(%.2f, %.2f, %.2f)}
+local tween = TweenService:Create(hrp, TweenInfo.new(3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), goal)
+tween:Play()
+]], cf.Position.X, cf.Position.Y, cf.Position.Z, cf:ToOrientation())
+
+	setclipboard(tweenCode)
+	Notify("✅ Copied Tween Script!")
+end)
+
+-- 💤 Anti-AFK (Indicator Only)
+local antiAFKEnabled = false
+local AntiAFKButton = Instance.new("TextButton")
+AntiAFKButton.Size = UDim2.new(0.9, 0, 0, 35)
+AntiAFKButton.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+AntiAFKButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+AntiAFKButton.Font = Enum.Font.Gotham
+AntiAFKButton.TextSize = 14
+AntiAFKButton.Text = "Anti-AFK (OFF)"
+AntiAFKButton.AutoButtonColor = true
+AntiAFKButton.Parent = ScrollFrame
+
+local Indicator = Instance.new("Frame")
+Indicator.Size = UDim2.new(0, 16, 0, 16)
+Indicator.Position = UDim2.new(1, -25, 0.5, -8)
+Indicator.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+Indicator.BorderSizePixel = 0
+Indicator.Parent = AntiAFKButton
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(1, 0)
+Corner.Parent = Indicator
+
+local VirtualUser = game:GetService("VirtualUser")
+local afkConnection
+
+AntiAFKButton.MouseButton1Click:Connect(function()
+	antiAFKEnabled = not antiAFKEnabled
+	if antiAFKEnabled then
+		Indicator.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+		AntiAFKButton.Text = "Anti-AFK (ON)"
+		if not afkConnection then
+			afkConnection = game.Players.LocalPlayer.Idled:Connect(function()
+				if antiAFKEnabled then
+					VirtualUser:Button2Down(Vector2.new(), workspace.CurrentCamera.CFrame)
+					task.wait(1)
+					VirtualUser:Button2Up(Vector2.new(), workspace.CurrentCamera.CFrame)
+				end
+			end)
+		end
+	else
+		Indicator.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+		AntiAFKButton.Text = "Anti-AFK (OFF)"
+	end
+end)
